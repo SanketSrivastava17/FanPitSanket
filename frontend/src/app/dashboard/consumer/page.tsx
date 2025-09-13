@@ -102,13 +102,13 @@ export default function ConsumerDashboard() {
                     const bookings = allBookingsData.bookings || [];
 
                     const now = new Date();
-                    const upcomingBookings = bookings.filter((b: RecentBooking) => 
+                    const upcomingBookings = bookings.filter((b: RecentBooking) =>
                         new Date(b.startTime) > now && b.status === 'confirmed'
                     );
-                    const completedBookings = bookings.filter((b: RecentBooking) => 
+                    const completedBookings = bookings.filter((b: RecentBooking) =>
                         b.status === 'completed'
                     );
-                    const totalSpent = completedBookings.reduce((sum: number, b: RecentBooking) => 
+                    const totalSpent = completedBookings.reduce((sum: number, b: RecentBooking) =>
                         sum + b.pricing.totalAmount, 0
                     );
 
@@ -395,9 +395,8 @@ export default function ConsumerDashboard() {
                                 </div>
                                 <div className="flex justify-between items-center">
                                     <span className="text-gray-600">Email Status</span>
-                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                                        user.isEmailVerified ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
-                                    }`}>
+                                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${user.isEmailVerified ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                                        }`}>
                                         {user.isEmailVerified ? 'Verified' : 'Pending'}
                                     </span>
                                 </div>

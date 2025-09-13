@@ -171,7 +171,7 @@ export default function AddSpacePage() {
         setLoading(true);
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch('http://localhost:4002/spaces', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/spaces`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -218,7 +218,7 @@ export default function AddSpacePage() {
                                 type="text"
                                 value={formData.name}
                                 onChange={(e) => handleInputChange('name', e.target.value)}
-                                className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors.name ? 'border-red-500' : 'border-gray-300'
+                                className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white placeholder-gray-500 ${errors.name ? 'border-red-500' : 'border-gray-300'
                                     }`}
                                 placeholder="Enter space name"
                             />
@@ -232,7 +232,7 @@ export default function AddSpacePage() {
                             <select
                                 value={formData.spaceType}
                                 onChange={(e) => handleInputChange('spaceType', e.target.value)}
-                                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white"
                             >
                                 {SPACE_TYPES.map(type => (
                                     <option key={type.value} value={type.value}>

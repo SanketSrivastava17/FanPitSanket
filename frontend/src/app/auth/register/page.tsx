@@ -76,7 +76,7 @@ export default function RegisterPage() {
                                 name="role"
                                 value={formData.role}
                                 onChange={handleInputChange}
-                                className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white"
                             >
                                 <option value="consumer">Consumer - Browse and book spaces</option>
                                 <option value="brand_owner">Brand Owner - List and manage spaces</option>
@@ -98,7 +98,7 @@ export default function RegisterPage() {
                                     required
                                     value={formData.firstName}
                                     onChange={handleInputChange}
-                                    className="pl-10 pr-4 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="pl-10 pr-4 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white placeholder-gray-500"
                                     placeholder="Enter your first name"
                                 />
                             </div>
@@ -118,7 +118,7 @@ export default function RegisterPage() {
                                     required
                                     value={formData.lastName}
                                     onChange={handleInputChange}
-                                    className="pl-10 pr-4 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="pl-10 pr-4 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white placeholder-gray-500"
                                     placeholder="Enter your last name"
                                 />
                             </div>
@@ -139,7 +139,7 @@ export default function RegisterPage() {
                                     required
                                     value={formData.email}
                                     onChange={handleInputChange}
-                                    className="pl-10 pr-4 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="pl-10 pr-4 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white placeholder-gray-500"
                                     placeholder="Enter your email"
                                 />
                             </div>
@@ -159,7 +159,7 @@ export default function RegisterPage() {
                                     required
                                     value={formData.phone}
                                     onChange={handleInputChange}
-                                    className="pl-10 pr-4 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="pl-10 pr-4 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white placeholder-gray-500"
                                     placeholder="Enter your phone number"
                                 />
                             </div>
@@ -179,7 +179,7 @@ export default function RegisterPage() {
                                     required
                                     value={formData.password}
                                     onChange={handleInputChange}
-                                    className="pl-10 pr-12 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="pl-10 pr-12 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white placeholder-gray-500"
                                     placeholder="Create a password"
                                 />
                                 <button
@@ -206,7 +206,7 @@ export default function RegisterPage() {
                                     required
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
-                                    className="pl-10 pr-4 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="pl-10 pr-4 py-3 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white placeholder-gray-500"
                                     placeholder="Confirm your password"
                                 />
                             </div>

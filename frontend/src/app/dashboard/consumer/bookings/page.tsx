@@ -257,7 +257,7 @@ export default function ConsumerBookingsPage() {
                             <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                             <h3 className="text-lg font-medium text-gray-900 mb-2">No bookings found</h3>
                             <p className="text-gray-600 mb-4">
-                                {filters.status !== 'all' || filters.search ? 
+                                {filters.status !== 'all' || filters.search ?
                                     'Try adjusting your filters to see more results.' :
                                     'You haven\'t made any bookings yet. Start exploring spaces!'
                                 }

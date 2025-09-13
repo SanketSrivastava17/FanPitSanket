@@ -78,7 +78,7 @@ export default function BookingForm({ space, onClose, onBookingComplete }: Booki
     const calculateTotalAmount = () => {
         const startDateTime = new Date(`${formData.startDate}T${formData.startTime}`);
         const endDateTime = new Date(`${formData.endDate}T${formData.endTime}`);
-        
+
         if (endDateTime <= startDateTime) {
             setTotalAmount(0);
             return;
@@ -209,10 +209,10 @@ export default function BookingForm({ space, onClose, onBookingComplete }: Booki
 
             const booking = await response.json();
             console.log('Booking created:', booking);
-            
+
             // TODO: Integrate with Razorpay for payment
             alert('Booking created successfully! Payment integration coming soon.');
-            
+
             onBookingComplete();
             onClose();
         } catch (error: any) {
@@ -266,7 +266,7 @@ export default function BookingForm({ space, onClose, onBookingComplete }: Booki
                                     onChange={handleInputChange}
                                     min={new Date().toISOString().split('T')[0]}
                                     required
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white"
                                 />
                             </div>
 
@@ -282,7 +282,7 @@ export default function BookingForm({ space, onClose, onBookingComplete }: Booki
                                     onChange={handleInputChange}
                                     min={formData.startDate || new Date().toISOString().split('T')[0]}
                                     required
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white"
                                 />
                             </div>
 
@@ -297,7 +297,7 @@ export default function BookingForm({ space, onClose, onBookingComplete }: Booki
                                     value={formData.startTime}
                                     onChange={handleInputChange}
                                     required
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white"
                                 />
                             </div>
 
@@ -312,7 +312,7 @@ export default function BookingForm({ space, onClose, onBookingComplete }: Booki
                                     value={formData.endTime}
                                     onChange={handleInputChange}
                                     required
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white"
                                 />
                             </div>
                         </div>
@@ -327,7 +327,7 @@ export default function BookingForm({ space, onClose, onBookingComplete }: Booki
                                     name="durationType"
                                     value={formData.durationType}
                                     onChange={handleInputChange}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white"
                                 >
                                     <option value="hourly">Hourly ({formatCurrency(space.pricing.hourlyRate)}/hr)</option>
                                     <option value="daily">Daily ({formatCurrency(space.pricing.dailyRate)}/day)</option>
@@ -349,7 +349,7 @@ export default function BookingForm({ space, onClose, onBookingComplete }: Booki
                                     min="1"
                                     max={space.capacity}
                                     required
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white"
                                 />
                                 <p className="text-xs text-gray-500 mt-1">Max capacity: {space.capacity}</p>
                             </div>
@@ -389,7 +389,7 @@ export default function BookingForm({ space, onClose, onBookingComplete }: Booki
                                     value={formData.contactName}
                                     onChange={handleInputChange}
                                     required
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white placeholder-gray-500"
                                 />
                             </div>
 
@@ -403,7 +403,7 @@ export default function BookingForm({ space, onClose, onBookingComplete }: Booki
                                     value={formData.contactPhone}
                                     onChange={handleInputChange}
                                     required
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white placeholder-gray-500"
                                 />
                             </div>
 
@@ -417,7 +417,7 @@ export default function BookingForm({ space, onClose, onBookingComplete }: Booki
                                     value={formData.contactEmail}
                                     onChange={handleInputChange}
                                     required
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white placeholder-gray-500"
                                 />
                             </div>
                         </div>
@@ -433,7 +433,7 @@ export default function BookingForm({ space, onClose, onBookingComplete }: Booki
                                 value={formData.eventType}
                                 onChange={handleInputChange}
                                 placeholder="e.g., Corporate Meeting, Birthday Party, Workshop"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white placeholder-gray-500"
                             />
                         </div>
 
@@ -448,7 +448,7 @@ export default function BookingForm({ space, onClose, onBookingComplete }: Booki
                                 onChange={handleInputChange}
                                 rows={3}
                                 placeholder="Any special requirements or requests for your booking..."
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 bg-white placeholder-gray-500"
                             />
                         </div>
 

@@ -32,7 +32,7 @@ export interface RegisterData {
 }
 
 // API Base URL
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4002';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4004';
 
 // Create Context
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -50,6 +50,7 @@ export const useAuth = () => {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [mounted, setMounted] = useState(false);
     const router = useRouter();
 
     // Get token from localStorage
@@ -96,6 +97,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             console.error('Error fetching user profile:', error);
             removeToken();
             setUser(null);
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -188,12 +191,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Check for existing token on mount
     useEffect(() => {
+        setMounted(true);
         const token = getToken();
         if (token) {
             fetchUserProfile(token);
+        } else {
+            setIsLoading(false);
         }
-        setIsLoading(false);
     }, []);
+
+    // Prevent hydration mismatch by not rendering until mounted
+    if (!mounted) {
+        return null;
+    }
 
     const value: AuthContextType = {
         user,
