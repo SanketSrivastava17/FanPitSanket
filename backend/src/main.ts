@@ -8,13 +8,13 @@ async function bootstrap() {
   // Enable CORS for frontend
   const allowedOrigins = [
     // Development origins
-    'http://localhost:3000', 
-    'http://localhost:3001', 
-    'http://localhost:3002', 
-    'http://localhost:3003', 
-    'http://localhost:3004', 
-    'http://localhost:3005', 
-    'http://localhost:3006', 
+    'http://localhost:3000',
+    'http://localhost:3001',
+    'http://localhost:3002',
+    'http://localhost:3003',
+    'http://localhost:3004',
+    'http://localhost:3005',
+    'http://localhost:3006',
     'http://localhost:3008',
     // Production origins - Add your Vercel domain here
     process.env.FRONTEND_URL,

@@ -1,13 +1,13 @@
 {
-  "name": "fanpit-monorepo",
-  "version": "1.0.0",
-  "description": "FanPit App - Backend deployment helper",
-  "scripts": {
-    "build": "cd backend && npm install && npm run build",
-    "start": "cd backend && npm run start:prod",
-    "postinstall": "cd backend && npm install"
-  },
-  "engines": {
-    "node": "18.x"
-  }
+    "name": "fanpit-monorepo",
+    "version": "1.0.0",
+    "description": "FanPit App - Backend deployment helper",
+    "scripts": {
+        "build": "cd backend && npm install && npm run build",
+        "start": "cd backend && npm run start:prod",
+        "postinstall": "cd backend && npm install"
+    },
+    "engines": {
+        "node": "18.x"
+    }
 }
