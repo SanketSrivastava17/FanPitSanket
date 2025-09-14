@@ -90,7 +90,7 @@ export default function EditSpacePage() {
         const fetchSpace = async () => {
             try {
                 const token = localStorage.getItem('token');
-                const response = await fetch(`http://localhost:4002/spaces/${spaceId}`, {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/spaces/${spaceId}`, {
                     headers: {
                         'Authorization': `Bearer ${token}`
                     }
@@ -229,7 +229,7 @@ export default function EditSpacePage() {
         setLoading(true);
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(`http://localhost:4002/spaces/${spaceId}`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/spaces/${spaceId}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
