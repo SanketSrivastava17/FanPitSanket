@@ -36,8 +36,8 @@ async function bootstrap() {
     transform: true,
   }));
 
-  const port = process.env.PORT ?? 4009;
-  await app.listen(port);
-  console.log(`🚀 Server running on http://localhost:${port}`);
+  const port = process.env.PORT || 4009;
+  await app.listen(port, '0.0.0.0');
+  console.log(`🚀 Server running on port ${port}`);
 }
 bootstrap();
