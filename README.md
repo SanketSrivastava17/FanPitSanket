@@ -1,12 +1,23 @@
-Spaces by Fanpit – Fullstack Booking Platform
+🌐 Spaces by Fanpit – Fullstack Booking Platform
+
+
+
+
+
+
+
+
+
+
 📖 Overview
 
-Spaces by Fanpit is a fullstack booking platform that allows users to discover, reserve, and pay for event spaces, co-working areas, and third spaces. The application demonstrates a complete booking lifecycle with a focus on user experience, clean code, and scalable architecture.
+Spaces by Fanpit is a fullstack booking platform that enables users to discover, reserve, and pay for event/co-working spaces.
+The project demonstrates a complete booking lifecycle with focus on scalable architecture, secure backend, and modern UI/UX.
 
 🚀 Tech Stack
-Frontend
+🔹 Frontend
 
-Next.js 15 (App Router, SSR/SSG/ISR)
+Next.js 15 (App Router, SSR, SSG, ISR)
 
 TypeScript
 
@@ -16,7 +27,7 @@ React Hook Form + Zod
 
 Deployment: Vercel
 
-Backend
+🔹 Backend
 
 NestJS (Node.js 18, TypeScript)
 
@@ -24,82 +35,77 @@ MongoDB Atlas with Mongoose ODM
 
 REST API with role-based access
 
-Payments
+🔹 Payments
 
-Razorpay integration with webhook support for payments, refunds, and failures
+Razorpay Integration with webhook handling for success, failure, and refunds
 
-🔑 Features
+✨ Features
 
-Authentication & Authorization: JWT access + refresh tokens, password reset
-
-Role Management: Consumer, Brand Owner, Staff
-
-Space Management: CRUD operations, pricing models, amenities, and images
-
-Reservations: Real-time availability, dynamic pricing, booking confirmation
-
-Payments: Razorpay checkout with webhook consistency
-
-Staff Dashboard: Check-in/out, no-show tracking, occupancy monitoring
-
-Responsive UI: Optimized for desktop and mobile
+✔️ Authentication & Authorization – JWT access/refresh tokens, password reset
+✔️ Role Management – Consumer, Brand Owner, Staff with RBAC
+✔️ Space Management – CRUD spaces, upload images, advanced pricing models
+✔️ Reservations – Real-time availability, dynamic pricing, confirmation email
+✔️ Payments – Secure Razorpay checkout with webhook consistency
+✔️ Staff Dashboard – Check-in/out, no-show tracking, occupancy monitoring
+✔️ Responsive UI – Optimized for mobile & desktop
 
 📂 Project Structure
-├── frontend/     # Next.js app (UI + client-side logic)
-├── backend/      # NestJS API (business logic, MongoDB integration)
+├── frontend/     # Next.js application (UI + client logic)
+├── backend/      # NestJS API (business logic + MongoDB integration)
 ├── public/       # Static assets
-└── README.md     # Project documentation
+└── README.md     # Documentation
 
 ⚙️ Setup & Installation
-
-Clone the repository:
-
+# Clone repository
 git clone https://github.com/SanketSrivastava17/FanPitSanket.git
 cd FanPitSanket
 
-
-Install dependencies:
-
+# Install dependencies
 npm install
 
+🔹 Environment Variables
 
-Set up environment variables:
+Create a .env file in both frontend & backend with:
 
-MongoDB Atlas connection string
+MONGODB_URI → MongoDB Atlas connection string
 
-Razorpay API keys
+RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET
 
-JWT secrets
+JWT_SECRET and JWT_REFRESH_SECRET
 
-Vercel environment settings
+Vercel environment configs
 
-Run frontend:
-
+🔹 Run Locally
+# Start frontend (Next.js)
 cd frontend
 npm run dev
 
-
-Run backend:
-
+# Start backend (NestJS)
 cd backend
 npm run start:dev
 
 🧪 Testing
 
-API endpoints can be tested using Postman/Insomnia collection (provided in repo).
+Use Postman/Insomnia collection (provided) to test API endpoints
 
-Frontend forms and Razorpay checkout can be tested with Razorpay test keys.
+Validate Razorpay checkout using test keys
+
+Verify role-based access and booking flows
 
 📦 Deployment
 
-Frontend deployed on Vercel
+Frontend → Vercel (Next.js optimized with SSR/SSG/ISR)
 
-Backend hosted with MongoDB Atlas and NestJS server
+Backend → NestJS + MongoDB Atlas
 
-✨ Future Improvements
+🔮 Future Enhancements
 
-Calendar sync with Google/Outlook
+📅 Google/Outlook calendar sync
 
-Analytics dashboard with charts
+📊 Analytics dashboard for brands
 
-Enhanced error handling and monitoring
+🛡️ Advanced error tracking & monitoring
+
+📧 Contact
+
+For queries or collaboration: tech@fanpit.live
