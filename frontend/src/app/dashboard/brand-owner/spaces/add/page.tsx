@@ -141,15 +141,34 @@ export default function AddSpacePage() {
     };
 
     const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-        // TODO: Implement image upload to cloud storage
-        // For now, we'll just store placeholder URLs
         const files = Array.from(e.target.files || []);
-        const imageUrls = files.map((file, index) => `placeholder-${Date.now()}-${index}.jpg`);
 
-        setFormData(prev => ({
-            ...prev,
-            images: [...prev.images, ...imageUrls]
-        }));
+        files.forEach(file => {
+            // Check file size (limit to 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert(`File ${file.name} is too large. Please choose files under 5MB.`);
+                return;
+            }
+
+            // Check file type
+            if (!file.type.startsWith('image/')) {
+                alert(`File ${file.name} is not an image. Please choose image files only.`);
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const dataUrl = event.target?.result as string;
+                setFormData(prev => ({
+                    ...prev,
+                    images: [...prev.images, dataUrl]
+                }));
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Clear the file input
+        e.target.value = '';
     };
 
     const removeImage = (index: number) => {
@@ -662,7 +681,7 @@ export default function AddSpacePage() {
                                     <p className="mb-2 text-sm text-gray-600">
                                         <span className="font-semibold">Click to upload</span> or drag and drop
                                     </p>
-                                    <p className="text-xs text-gray-600">PNG, JPG, GIF up to 10MB</p>
+                                    <p className="text-xs text-gray-600">PNG, JPG, GIF up to 5MB each</p>
                                 </div>
                                 <input
                                     type="file"
@@ -680,8 +699,18 @@ export default function AddSpacePage() {
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                             {formData.images.map((image, index) => (
                                 <div key={index} className="relative">
-                                    <div className="aspect-square bg-gray-200 rounded-lg flex items-center justify-center">
-                                        <span className="text-gray-800 text-sm font-medium">Image {index + 1}</span>
+                                    <div className="aspect-square bg-gray-200 rounded-lg overflow-hidden">
+                                        {image.startsWith('data:image/') ? (
+                                            <img
+                                                src={image}
+                                                alt={`Space image ${index + 1}`}
+                                                className="w-full h-full object-cover"
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center">
+                                                <span className="text-gray-800 text-sm font-medium">Image {index + 1}</span>
+                                            </div>
+                                        )}
                                     </div>
                                     <button
                                         type="button"

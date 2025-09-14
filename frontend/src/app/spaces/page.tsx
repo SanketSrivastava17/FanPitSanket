@@ -399,15 +399,21 @@ export default function SpacesPage() {
                                     <div className="bg-white rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer">
                                         {/* Image */}
                                         <div className="relative h-48 bg-gray-200 rounded-t-lg">
-                                            {space.images.length > 0 ? (
-                                                <div className="w-full h-full bg-gray-300 rounded-t-lg flex items-center justify-center">
-                                                    <span className="text-gray-500">Image</span>
-                                                </div>
-                                            ) : (
-                                                <div className="w-full h-full bg-gradient-to-br from-blue-100 to-blue-200 rounded-t-lg flex items-center justify-center">
-                                                    <span className="text-blue-600 font-medium text-2xl">{space.name.charAt(0)}</span>
-                                                </div>
-                                            )}
+                                            {space.images.length > 0 && !space.images[0].startsWith('placeholder-') ? (
+                                                <img
+                                                    src={space.images[0]}
+                                                    alt={space.name}
+                                                    className="w-full h-full object-cover rounded-t-lg"
+                                                    onError={(e) => {
+                                                        const target = e.target as HTMLImageElement;
+                                                        target.style.display = 'none';
+                                                        target.nextElementSibling?.classList.remove('hidden');
+                                                    }}
+                                                />
+                                            ) : null}
+                                            <div className={`w-full h-full bg-gradient-to-br from-blue-100 to-blue-200 rounded-t-lg flex items-center justify-center ${space.images.length > 0 && !space.images[0].startsWith('placeholder-') ? 'hidden' : ''}`}>
+                                                <span className="text-blue-600 font-medium text-2xl">{space.name.charAt(0)}</span>
+                                            </div>
 
                                             {/* Favorite Button */}
                                             <button
