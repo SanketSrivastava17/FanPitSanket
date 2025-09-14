@@ -1,14 +1,40 @@
 {
+    "version": 2,
+    "name": "fan-pit-sanket",
     "framework": "nextjs",
     "rootDirectory": "frontend",
-    "buildCommand": "npm run build",
+    "buildCommand": "npm ci && npm run build",
     "devCommand": "npm run dev",
-    "installCommand": "npm install",
+    "installCommand": "npm ci",
     "outputDirectory": ".next",
+    "functions": {
+        "frontend/src/app/**/*.{js,ts,jsx,tsx}": {
+            "maxDuration": 30
+        }
+    },
     "rewrites": [
         {
             "source": "/api/:path*",
             "destination": "https://fanpitsanket.onrender.com/:path*"
+        }
+    ],
+    "headers": [
+        {
+            "source": "/api/(.*)",
+            "headers": [
+                {
+                    "key": "Access-Control-Allow-Origin",
+                    "value": "*"
+                },
+                {
+                    "key": "Access-Control-Allow-Methods",
+                    "value": "GET, POST, PUT, DELETE, OPTIONS"
+                },
+                {
+                    "key": "Access-Control-Allow-Headers",
+                    "value": "Content-Type, Authorization"
+                }
+            ]
         }
     ]
 }

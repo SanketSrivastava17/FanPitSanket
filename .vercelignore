@@ -1,0 +1,20 @@
+# Ignore backend directory and other non-frontend files
+backend/
+*.md
+*.txt
+.env*
+!frontend/.env*
+
+# Ignore git and IDE files
+.git/
+.vscode/
+.idea/
+
+# Ignore root level files that aren't needed for frontend build
+push-to-github.bat
+extract_documents.py
+simple-test.js
+test-razorpay.js
+*.docx
+*.pdf
+*.ps1
