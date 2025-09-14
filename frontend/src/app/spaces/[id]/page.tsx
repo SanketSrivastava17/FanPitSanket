@@ -19,6 +19,7 @@ import {
     X
 } from 'lucide-react';
 import PaymentModal from '../../../components/PaymentModal';
+import AvailabilityCalendar from '../../../components/AvailabilityCalendar';
 
 interface Space {
     _id: string;
@@ -93,6 +94,8 @@ export default function SpaceDetailsPage() {
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [bookingDates, setBookingDates] = useState<{ startTime: Date; endTime: Date }[]>([]);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+    const [selectedTimeSlot, setSelectedTimeSlot] = useState<string | null>(null);
 
     useEffect(() => {
         if (params.id) {
@@ -124,19 +127,29 @@ export default function SpaceDetailsPage() {
 
     const handleBookNow = () => {
         if (!isAuthenticated) {
-            // Redirect to login or show login modal
             router.push('/auth/login');
             return;
         }
 
         if (!space) return;
 
-        // For now, create a sample booking date (you can enhance this with a date picker)
-        const now = new Date();
-        const startTime = new Date(now.getTime() + 24 * 60 * 60 * 1000); // Tomorrow
-        const endTime = new Date(startTime.getTime() + bookingHours * 60 * 60 * 1000); // + booking hours
+        if (!selectedDate || !selectedTimeSlot) {
+            alert('Please select a date and time slot');
+            return;
+        }
 
-        setBookingDates([{ startTime, endTime }]);
+        // Create booking dates based on selected date and time slot
+        const [startTime, endTime] = selectedTimeSlot.split(' - ');
+        const [startHour, startMinute] = startTime.split(':').map(Number);
+        const [endHour, endMinute] = endTime.split(':').map(Number);
+
+        const bookingStart = new Date(selectedDate);
+        bookingStart.setHours(startHour, startMinute, 0, 0);
+
+        const bookingEnd = new Date(selectedDate);
+        bookingEnd.setHours(endHour, endMinute, 0, 0);
+
+        setBookingDates([{ startTime: bookingStart, endTime: bookingEnd }]);
         setShowPaymentModal(true);
     };
 
@@ -144,9 +157,17 @@ export default function SpaceDetailsPage() {
         console.log('Payment successful:', paymentDetails);
         setShowPaymentModal(false);
 
-        // Show success message or redirect to bookings page
+        // Show success message
         alert('Booking confirmed! Your payment was successful.');
-        router.push('/bookings');
+
+        // Reset selected date and time slot
+        setSelectedDate(null);
+        setSelectedTimeSlot(null);
+
+        // Refresh the space data to update availability
+        if (params.id) {
+            fetchSpace(params.id as string);
+        }
     };
 
     const handlePaymentFailure = (error: any) => {
@@ -549,16 +570,37 @@ export default function SpaceDetailsPage() {
                                 </div>
                             )}
 
+                            {/* Availability Calendar */}
+                            <div className="mb-6">
+                                <h3 className="text-lg font-medium text-gray-900 mb-4">Select Date & Time</h3>
+                                <AvailabilityCalendar
+                                    spaceId={space._id}
+                                    spaceCapacity={space.capacity}
+                                    onDateSelect={setSelectedDate}
+                                    onTimeSlotSelect={(date: Date, timeSlot: string) => {
+                                        setSelectedDate(date);
+                                        setSelectedTimeSlot(timeSlot);
+                                    }}
+                                    selectedDate={selectedDate || undefined}
+                                    selectedTimeSlot={selectedTimeSlot || undefined}
+                                />
+                            </div>
+
                             {/* Book Now Button */}
                             <button
                                 onClick={handleBookNow}
-                                disabled={!space.isAvailable}
-                                className={`w-full py-3 px-4 rounded-lg text-white font-semibold transition-colors ${space.isAvailable
+                                disabled={!space.isAvailable || !selectedDate || !selectedTimeSlot}
+                                className={`w-full py-3 px-4 rounded-lg text-white font-semibold transition-colors ${space.isAvailable && selectedDate && selectedTimeSlot
                                     ? 'bg-blue-600 hover:bg-blue-700'
                                     : 'bg-gray-400 cursor-not-allowed'
                                     }`}
                             >
-                                {space.isAvailable ? 'Book Now' : 'Not Available'}
+                                {!selectedDate || !selectedTimeSlot
+                                    ? 'Select Date & Time'
+                                    : space.isAvailable
+                                        ? 'Book Now'
+                                        : 'Not Available'
+                                }
                             </button>
 
                             {!isAuthenticated && (

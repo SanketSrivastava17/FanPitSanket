@@ -7,6 +7,8 @@ import { AuthModule } from './auth/auth.module';
 import { SpacesModule } from './spaces/spaces.module';
 import { BookingsModule } from './bookings/bookings.module';
 import { RazorpayModule } from './razorpay/razorpay.module';
+import { MonthlyPassModule } from './monthly-pass/monthly-pass.module';
+import { PricingModule } from './pricing/pricing.module';
 
 @Module({
   imports: [
@@ -18,6 +20,8 @@ import { RazorpayModule } from './razorpay/razorpay.module';
     SpacesModule,
     BookingsModule,
     RazorpayModule,
+    MonthlyPassModule,
+    PricingModule,
   ],
   controllers: [AppController],
   providers: [AppService],

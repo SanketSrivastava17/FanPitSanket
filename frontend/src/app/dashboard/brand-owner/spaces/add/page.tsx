@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Upload, Plus, X } from 'lucide-react';
 import { useAuth } from '../../../../../contexts/AuthContext';
@@ -8,11 +8,13 @@ import { useAuth } from '../../../../../contexts/AuthContext';
 interface SpaceFormData {
     name: string;
     description: string;
+    area: number; // square feet
     location: {
         address: string;
         city: string;
         state: string;
         pincode: string;
+        country: string;
         coordinates?: {
             latitude: number;
             longitude: number;
@@ -51,16 +53,18 @@ const COMMON_AMENITIES = [
 
 export default function AddSpacePage() {
     const router = useRouter();
-    const { user } = useAuth();
+    const { user, getToken } = useAuth();
 
     const [formData, setFormData] = useState<SpaceFormData>({
         name: '',
         description: '',
+        area: 100,
         location: {
             address: '',
             city: '',
             state: '',
-            pincode: ''
+            pincode: '',
+            country: 'India'
         },
         pricing: {
             hourlyRate: 0,
@@ -81,6 +85,14 @@ export default function AddSpacePage() {
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [newAmenity, setNewAmenity] = useState('');
+
+    // Check if user is authorized to access this page
+    useEffect(() => {
+        if (user && user.role !== 'brand_owner') {
+            alert('Access denied: Only brand owners can create spaces');
+            router.push('/dashboard');
+        }
+    }, [user, router]);
 
     const handleInputChange = (field: string, value: any) => {
         if (field.includes('.')) {
@@ -152,10 +164,12 @@ export default function AddSpacePage() {
 
         if (!formData.name.trim()) newErrors.name = 'Space name is required';
         if (!formData.description.trim()) newErrors.description = 'Description is required';
+        if (!formData.area || formData.area <= 0) newErrors.area = 'Area must be greater than 0';
         if (!formData.location.address.trim()) newErrors['location.address'] = 'Address is required';
         if (!formData.location.city.trim()) newErrors['location.city'] = 'City is required';
         if (!formData.location.state.trim()) newErrors['location.state'] = 'State is required';
         if (!formData.location.pincode.trim()) newErrors['location.pincode'] = 'Pincode is required';
+        if (!formData.location.country.trim()) newErrors['location.country'] = 'Country is required';
         if (formData.capacity < 1) newErrors.capacity = 'Capacity must be at least 1';
         if (formData.pricing.hourlyRate < 0) newErrors['pricing.hourlyRate'] = 'Hourly rate cannot be negative';
 
@@ -170,24 +184,124 @@ export default function AddSpacePage() {
 
         setLoading(true);
         try {
-            const token = localStorage.getItem('token');
+            // Check if user is authenticated and has brand_owner role
+            if (!user) {
+                alert('You must be logged in');
+                router.push('/auth/login');
+                return;
+            }
+
+            if (user.role !== 'brand_owner') {
+                alert('Only brand owners can create spaces');
+                router.push('/dashboard');
+                return;
+            }
+
+            const token = getToken();
+            if (!token) {
+                alert('Authentication token not found. Please log in again.');
+                router.push('/auth/login');
+                return;
+            }
+
+            // Map frontend model to backend CreateSpaceDto
+            const mapSpaceType = (t: string) => {
+                switch (t) {
+                    case 'meeting_room': return 'meeting_room';
+                    case 'event_space': return 'event_space';
+                    // Map all other custom types to co_working for now
+                    default: return 'co_working';
+                }
+            };
+
+            const pricingRules: any[] = [];
+            if (formData.pricing.hourlyRate > 0) {
+                pricingRules.push({ type: 'hourly', price: formData.pricing.hourlyRate });
+            }
+            if (formData.pricing.dailyRate > 0) {
+                pricingRules.push({ type: 'daily', price: formData.pricing.dailyRate });
+            }
+            if (formData.pricing.monthlyRate > 0) {
+                pricingRules.push({ type: 'monthly_pass', price: formData.pricing.monthlyRate });
+            }
+
+            const operatingHours = {
+                monday: { open: formData.availableHours.start, close: formData.availableHours.end },
+                tuesday: { open: formData.availableHours.start, close: formData.availableHours.end },
+                wednesday: { open: formData.availableHours.start, close: formData.availableHours.end },
+                thursday: { open: formData.availableHours.start, close: formData.availableHours.end },
+                friday: { open: formData.availableHours.start, close: formData.availableHours.end },
+                saturday: { open: formData.availableHours.start, close: formData.availableHours.end },
+                sunday: { open: formData.availableHours.start, close: formData.availableHours.end },
+            };
+
+            const dto = {
+                name: formData.name.trim(),
+                description: formData.description.trim(),
+                type: mapSpaceType(formData.spaceType),
+                capacity: formData.capacity,
+                area: formData.area || 50,
+                address: {
+                    street: formData.location.address.trim(),
+                    city: formData.location.city.trim(),
+                    state: formData.location.state.trim(),
+                    zipCode: formData.location.pincode.trim(),
+                    country: formData.location.country.trim() || 'India'
+                },
+                amenities: formData.amenities,
+                images: formData.images,
+                pricingRules: pricingRules.length ? pricingRules : [{ type: 'free', price: 0 }],
+                operatingHours, // Send as object
+            };
+
+            console.log('=== FRONTEND PAYLOAD DEBUG ===');
+            console.log('Full DTO being sent:', JSON.stringify(dto, null, 2));
+            console.log('Form validation state:', {
+                nameValid: !!formData.name.trim(),
+                descriptionValid: !!formData.description.trim(),
+                areaValid: formData.area > 0,
+                addressValid: !!formData.location.address.trim(),
+                cityValid: !!formData.location.city.trim(),
+                stateValid: !!formData.location.state.trim(),
+                pincodeValid: !!formData.location.pincode.trim(),
+                countryValid: !!(formData.location.country.trim() || 'India'),
+                amenitiesCount: formData.amenities.length,
+                pricingRulesCount: dto.pricingRules.length
+            });
+
             const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/spaces`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
-                body: JSON.stringify(formData)
+                body: JSON.stringify(dto)
             });
 
             if (response.ok) {
+                console.log('SUCCESS: Space created successfully!');
                 router.push('/dashboard/brand-owner/spaces');
             } else {
-                const error = await response.json();
-                console.error('Failed to create space:', error);
+                let errorBody: any = null;
+                const text = await response.text();
+                try { errorBody = text ? JSON.parse(text) : null; } catch { errorBody = text; }
+                console.error('=== BACKEND ERROR RESPONSE ===');
+                console.error('Status:', response.status);
+                console.error('Response body:', errorBody);
+
+                let errorMessage = `Failed to create space (status ${response.status})`;
+                if (errorBody && errorBody.message) {
+                    if (Array.isArray(errorBody.message)) {
+                        errorMessage += '\n\nValidation errors:\n' + errorBody.message.join('\n');
+                    } else {
+                        errorMessage += '\n\nError: ' + errorBody.message;
+                    }
+                }
+                alert(errorMessage);
             }
         } catch (error) {
             console.error('Error creating space:', error);
+            alert('Unexpected error creating space');
         } finally {
             setLoading(false);
         }
@@ -211,14 +325,14 @@ export default function AddSpacePage() {
                     <h2 className="text-lg font-semibold mb-4">Basic Information</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <label className="block text-sm font-medium text-gray-900 mb-2">
                                 Space Name *
                             </label>
                             <input
                                 type="text"
                                 value={formData.name}
                                 onChange={(e) => handleInputChange('name', e.target.value)}
-                                className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white placeholder-gray-500 ${errors.name ? 'border-red-500' : 'border-gray-300'
+                                className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white placeholder-gray-600 ${errors.name ? 'border-red-500' : 'border-gray-300'
                                     }`}
                                 placeholder="Enter space name"
                             />
@@ -242,8 +356,23 @@ export default function AddSpacePage() {
                             </select>
                         </div>
 
+                        <div>
+                            <label className="block text-sm font-medium text-gray-900 mb-2">
+                                Area (sq ft) *
+                            </label>
+                            <input
+                                type="number"
+                                min="1"
+                                value={formData.area}
+                                onChange={(e) => handleInputChange('area', parseInt(e.target.value) || 0)}
+                                className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors.area ? 'border-red-500' : 'border-gray-300'}`}
+                                placeholder="e.g. 500"
+                            />
+                            {errors.area && <p className="text-red-500 text-sm mt-1">{errors.area}</p>}
+                        </div>
+
                         <div className="md:col-span-2">
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <label className="block text-sm font-medium text-gray-900 mb-2">
                                 Description *
                             </label>
                             <textarea
@@ -324,7 +453,7 @@ export default function AddSpacePage() {
                             {errors['location.state'] && <p className="text-red-500 text-sm mt-1">{errors['location.state']}</p>}
                         </div>
 
-                        <div>
+                        <div className="md:col-span-2">
                             <label className="block text-sm font-medium text-gray-700 mb-2">
                                 Pincode *
                             </label>
@@ -337,6 +466,20 @@ export default function AddSpacePage() {
                                 placeholder="Pincode"
                             />
                             {errors['location.pincode'] && <p className="text-red-500 text-sm mt-1">{errors['location.pincode']}</p>}
+                        </div>
+
+                        <div className="md:col-span-2">
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Country *
+                            </label>
+                            <input
+                                type="text"
+                                value={formData.location.country}
+                                onChange={(e) => handleInputChange('location.country', e.target.value)}
+                                className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors['location.country'] ? 'border-red-500' : 'border-gray-300'}`}
+                                placeholder="Country"
+                            />
+                            {errors['location.country'] && <p className="text-red-500 text-sm mt-1">{errors['location.country']}</p>}
                         </div>
                     </div>
                 </div>
@@ -515,11 +658,11 @@ export default function AddSpacePage() {
                         <div className="flex items-center justify-center w-full">
                             <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
                                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                    <Upload className="w-8 h-8 mb-4 text-gray-500" />
-                                    <p className="mb-2 text-sm text-gray-500">
+                                    <Upload className="w-8 h-8 mb-4 text-gray-600" />
+                                    <p className="mb-2 text-sm text-gray-600">
                                         <span className="font-semibold">Click to upload</span> or drag and drop
                                     </p>
-                                    <p className="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+                                    <p className="text-xs text-gray-600">PNG, JPG, GIF up to 10MB</p>
                                 </div>
                                 <input
                                     type="file"
@@ -538,7 +681,7 @@ export default function AddSpacePage() {
                             {formData.images.map((image, index) => (
                                 <div key={index} className="relative">
                                     <div className="aspect-square bg-gray-200 rounded-lg flex items-center justify-center">
-                                        <span className="text-gray-500 text-sm">Image {index + 1}</span>
+                                        <span className="text-gray-800 text-sm font-medium">Image {index + 1}</span>
                                     </div>
                                     <button
                                         type="button"

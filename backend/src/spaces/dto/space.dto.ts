@@ -31,15 +31,32 @@ export class PricingRuleDto {
 
     @IsNumber()
     @Min(0)
-    basePrice: number;
-
-    @IsNumber()
-    @Min(1)
-    minDuration: number;
+    price: number;
 
     @IsNumber()
     @IsOptional()
-    maxDuration?: number;
+    @Min(0)
+    peakMultiplier?: number;
+
+    @IsNumber()
+    @IsOptional()
+    @Min(0)
+    offPeakMultiplier?: number;
+
+    @IsArray()
+    @IsOptional()
+    @IsString({ each: true })
+    peakHours?: string[];
+
+    @IsNumber()
+    @IsOptional()
+    @Min(1)
+    minimumBookingHours?: number;
+
+    @IsNumber()
+    @IsOptional()
+    @Min(1)
+    maximumBookingHours?: number;
 
     @IsArray()
     @IsOptional()
@@ -87,9 +104,8 @@ export class CreateSpaceDto {
     @Type(() => PricingRuleDto)
     pricingRules: PricingRuleDto[];
 
-    @IsString()
     @IsOptional()
-    operatingHours?: string; // JSON string of operating hours
+    operatingHours?: any; // Operating hours object
 
     @IsArray()
     @IsOptional()

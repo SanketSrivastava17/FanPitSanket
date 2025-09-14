@@ -2,12 +2,14 @@ import { Injectable, NotFoundException, ForbiddenException, BadRequestException 
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Space, SpaceDocument } from '../schemas/space.schema';
+import { Booking, BookingDocument } from '../schemas/booking.schema';
 import { CreateSpaceDto, UpdateSpaceDto } from './dto/space.dto';
 
 @Injectable()
 export class SpacesService {
     constructor(
         @InjectModel(Space.name) private spaceModel: Model<SpaceDocument>,
+        @InjectModel(Booking.name) private bookingModel: Model<BookingDocument>,
     ) { }
 
     // Create a new space (brand owners only)
@@ -240,5 +242,131 @@ export class SpacesService {
             .sort({ createdAt: -1 })
             .limit(20)
             .exec();
+    }
+
+    // Get availability for a specific space on a specific date
+    async getAvailability(spaceId: string, date: Date) {
+        // Validate space exists
+        const space = await this.spaceModel.findById(spaceId).exec();
+        if (!space) {
+            throw new NotFoundException('Space not found');
+        }
+
+        // Get the day of the week (0 = Sunday, 1 = Monday, etc.)
+        const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+        const dayName = dayNames[date.getDay()];
+
+        // Get operating hours for this day
+        const operatingHours = space.operatingHours?.[dayName];
+        if (!operatingHours || !operatingHours.open || !operatingHours.close) {
+            return {
+                date: date.toISOString().split('T')[0],
+                timeSlots: [],
+                message: 'Space is closed on this day'
+            };
+        }
+
+        // Parse operating hours
+        const [openHour, openMinute] = operatingHours.open.split(':').map(Number);
+        const [closeHour, closeMinute] = operatingHours.close.split(':').map(Number);
+
+        // Generate time slots (1-hour intervals)
+        const timeSlots: any[] = [];
+        const startDate = new Date(date);
+        startDate.setHours(openHour, openMinute, 0, 0);
+
+        const endDate = new Date(date);
+        endDate.setHours(closeHour, closeMinute, 0, 0);
+
+        // Get existing bookings for this date
+        const startOfDay = new Date(date);
+        startOfDay.setHours(0, 0, 0, 0);
+
+        const endOfDay = new Date(date);
+        endOfDay.setHours(23, 59, 59, 999);
+
+        const existingBookings = await this.bookingModel.find({
+            spaceId: new Types.ObjectId(spaceId),
+            status: { $in: ['confirmed', 'pending'] },
+            $or: [
+                {
+                    startTime: { $gte: startOfDay, $lte: endOfDay }
+                },
+                {
+                    endTime: { $gte: startOfDay, $lte: endOfDay }
+                },
+                {
+                    startTime: { $lte: startOfDay },
+                    endTime: { $gte: endOfDay }
+                }
+            ]
+        }).exec();
+
+        // Generate hourly time slots
+        const currentSlot = new Date(startDate);
+        while (currentSlot < endDate) {
+            const slotEnd = new Date(currentSlot);
+            slotEnd.setHours(slotEnd.getHours() + 1);
+
+            // Check if this slot conflicts with any booking
+            const hasConflict = existingBookings.some(booking => {
+                const bookingStart = new Date(booking.startTime);
+                const bookingEnd = new Date(booking.endTime);
+
+                return (currentSlot < bookingEnd && slotEnd > bookingStart);
+            });
+
+            // Calculate current occupancy for this slot
+            const currentBookings = existingBookings.filter(booking => {
+                const bookingStart = new Date(booking.startTime);
+                const bookingEnd = new Date(booking.endTime);
+
+                return (currentSlot < bookingEnd && slotEnd > bookingStart);
+            }).length;
+
+            // Calculate price for this slot based on pricing rules
+            const currentHour = currentSlot.getHours();
+            let price = 0;
+
+            for (const rule of space.pricingRules) {
+                if (rule.type === 'hourly') {
+                    price = rule.price;
+
+                    // Apply peak/off-peak pricing if configured
+                    if (rule.peakHours && rule.peakMultiplier) {
+                        const isPeakHour = rule.peakHours.some(peakHour => {
+                            const [peakStart] = peakHour.split('-')[0].split(':').map(Number);
+                            const [, peakEnd] = peakHour.split('-')[1]?.split(':').map(Number) || [peakStart + 1, 0];
+                            return currentHour >= peakStart && currentHour < peakEnd;
+                        });
+
+                        if (isPeakHour) {
+                            price *= rule.peakMultiplier;
+                        } else if (rule.offPeakMultiplier) {
+                            price *= rule.offPeakMultiplier;
+                        }
+                    }
+                    break;
+                }
+            }
+
+            const timeSlot = {
+                time: `${currentSlot.toTimeString().slice(0, 5)} - ${slotEnd.toTimeString().slice(0, 5)}`,
+                available: currentBookings < space.capacity,
+                price: Math.round(price),
+                bookings: currentBookings,
+                capacity: space.capacity
+            };
+
+            timeSlots.push(timeSlot);
+            currentSlot.setHours(currentSlot.getHours() + 1);
+        }
+
+        return {
+            date: date.toISOString().split('T')[0],
+            timeSlots,
+            operatingHours: `${operatingHours.open} - ${operatingHours.close}`,
+            capacity: space.capacity
+        };
     }
 }

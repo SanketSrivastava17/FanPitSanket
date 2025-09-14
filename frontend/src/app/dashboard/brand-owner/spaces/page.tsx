@@ -171,7 +171,7 @@ export default function MySpacesPage() {
                         <h3 className="text-xl font-semibold text-gray-900 mb-2">No spaces yet</h3>
                         <p className="text-gray-600 mb-6">Create your first space to start accepting bookings</p>
                         <Link
-                            href="/dashboard/brand-owner/spaces/new"
+                            href="/dashboard/brand-owner/spaces/add"
                             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg inline-flex items-center gap-2"
                         >
                             <Plus className="w-5 h-5" />
@@ -199,8 +199,8 @@ export default function MySpacesPage() {
                                     {/* Status Badge */}
                                     <div className="absolute top-4 right-4">
                                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${space.isActive
-                                                ? 'bg-green-100 text-green-800'
-                                                : 'bg-red-100 text-red-800'
+                                            ? 'bg-green-100 text-green-800'
+                                            : 'bg-red-100 text-red-800'
                                             }`}>
                                             {space.isActive ? 'Active' : 'Inactive'}
                                         </span>
@@ -253,8 +253,8 @@ export default function MySpacesPage() {
                                         <button
                                             onClick={() => toggleSpaceAvailability(space._id)}
                                             className={`p-2 rounded-lg ${space.isActive
-                                                    ? 'text-green-600 hover:bg-green-50'
-                                                    : 'text-gray-400 hover:bg-gray-50'
+                                                ? 'text-green-600 hover:bg-green-50'
+                                                : 'text-gray-400 hover:bg-gray-50'
                                                 }`}
                                             title={space.isActive ? 'Deactivate' : 'Activate'}
                                         >

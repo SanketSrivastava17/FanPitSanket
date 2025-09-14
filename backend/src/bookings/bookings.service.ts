@@ -340,4 +340,94 @@ export class BookingsService {
 
         return transitions[currentStatus]?.[userRole] || [];
     }
+
+    /**
+     * Create booking after successful payment verification
+     */
+    async createBookingFromPayment(data: {
+        userId: string;
+        spaceId: string;
+        bookingDates: { startTime: Date; endTime: Date }[];
+        totalAmount: number;
+        paymentDetails: {
+            razorpayOrderId: string;
+            razorpayPaymentId: string;
+            paymentMethod?: string;
+        };
+    }): Promise<Booking> {
+        // Verify space exists and is active
+        const space = await this.spaceModel.findById(data.spaceId);
+        if (!space || !space.isActive) {
+            throw new NotFoundException('Space not found or not available');
+        }
+
+        // Check if user exists
+        const user = await this.userModel.findById(data.userId);
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        // Use the first booking date for now (can be extended for multiple slots)
+        const bookingDate = data.bookingDates[0];
+        const startTime = new Date(bookingDate.startTime);
+        const endTime = new Date(bookingDate.endTime);
+
+        // Check availability one more time
+        const isAvailable = await this.checkAvailability({
+            spaceId: data.spaceId,
+            startDate: startTime.toISOString(),
+            endDate: endTime.toISOString(),
+        });
+
+        if (!isAvailable) {
+            throw new BadRequestException('Space is no longer available for the selected time');
+        }
+
+        // Generate booking code
+        const bookingCode = `BK${Date.now()}${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+
+        // Calculate duration in hours
+        const durationHours = Math.ceil((endTime.getTime() - startTime.getTime()) / (1000 * 60 * 60));
+
+        // Create booking with confirmed status since payment is verified
+        const booking = new this.bookingModel({
+            userId: data.userId,
+            spaceId: data.spaceId,
+            bookingCode,
+            startTime,
+            endTime,
+            status: SchemaBookingStatus.CONFIRMED,
+            numberOfGuests: 1, // Default, can be updated later
+            duration: durationHours,
+            durationType: 'hourly',
+            totalAmount: data.totalAmount,
+            // Payment details
+            paymentDetails: {
+                status: 'completed',
+                razorpayOrderId: data.paymentDetails.razorpayOrderId,
+                razorpayPaymentId: data.paymentDetails.razorpayPaymentId,
+                paymentMethod: data.paymentDetails.paymentMethod || 'razorpay',
+                paidAt: new Date(),
+            },
+            // Pricing breakdown
+            pricingBreakdown: {
+                basePrice: data.totalAmount,
+                peakHourSurcharge: 0,
+                discount: 0,
+                taxes: 0,
+                totalAmount: data.totalAmount,
+            },
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        });
+
+        const savedBooking = await booking.save();
+
+        // Update space total bookings count
+        await this.spaceModel.findByIdAndUpdate(data.spaceId, {
+            $inc: { totalBookings: 1 }
+        });
+
+        return savedBooking;
+    }
 }

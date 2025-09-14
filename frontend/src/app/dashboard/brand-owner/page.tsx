@@ -171,7 +171,7 @@ export default function BrandOwnerDashboard() {
                 <h2 className="text-xl font-semibold text-gray-900 mb-4">Quick Actions</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <Link
-                        href="/dashboard/brand-owner/spaces/new"
+                        href="/dashboard/brand-owner/spaces/add"
                         className="p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors"
                     >
                         <Building className="w-8 h-8 text-blue-600 mb-2" />
@@ -210,7 +210,7 @@ export default function BrandOwnerDashboard() {
                         List your first space and start accepting bookings from customers.
                     </p>
                     <Link
-                        href="/dashboard/brand-owner/spaces/new"
+                        href="/dashboard/brand-owner/spaces/add"
                         className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg inline-flex items-center gap-2 font-medium"
                     >
                         <Building className="w-5 h-5" />

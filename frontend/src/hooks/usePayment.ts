@@ -41,7 +41,7 @@ interface UsePaymentReturn {
     openPaymentModal: (order: PaymentOrder, onSuccess: (response: any) => void, onFailure: (error: any) => void) => void;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4009';
 
 export const usePayment = (): UsePaymentReturn => {
     const [isLoading, setIsLoading] = useState(false);

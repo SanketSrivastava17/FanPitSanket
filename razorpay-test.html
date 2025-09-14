@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Razorpay Integration Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .pending {
+            color: orange;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🚀 Razorpay Integration Test Dashboard</h1>
+
+    <div class="test-section">
+        <h2>1. Backend API Tests</h2>
+        <button onclick="testConfig()">Test Config Endpoint</button>
+        <button onclick="testCreateOrder()">Test Create Order</button>
+        <button onclick="testHealthCheck()">Test Backend Health</button>
+        <div id="api-results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Frontend Integration Test</h2>
+        <p>Frontend: <a href="http://localhost:3003" target="_blank">http://localhost:3003</a></p>
+        <p>Backend: <a href="http://localhost:4005" target="_blank">http://localhost:4005</a></p>
+        <button onclick="testFrontendPayment()">Open Frontend & Test Payment Flow</button>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Manual Testing Checklist</h2>
+        <ul>
+            <li><input type="checkbox"> ✅ Backend running on port 4005</li>
+            <li><input type="checkbox"> ✅ Frontend running on port 3003</li>
+            <li><input type="checkbox"> ✅ Environment variable updated</li>
+            <li><input type="checkbox"> 🔧 Razorpay config endpoint working</li>
+            <li><input type="checkbox"> 💰 Create order endpoint working</li>
+            <li><input type="checkbox"> 🎯 Frontend booking flow accessible</li>
+            <li><input type="checkbox"> 🔐 Payment modal opens correctly</li>
+            <li><input type="checkbox"> 💳 Razorpay checkout loads</li>
+            <li><input type="checkbox"> ✅ Payment verification works</li>
+            <li><input type="checkbox"> 📊 Booking created successfully</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Test Results</h2>
+        <div id="test-results"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:4005';
+
+        async function testConfig() {
+            updateResults('Testing config endpoint...', 'pending');
+            try {
+                const response = await fetch(`${API_BASE}/payments/config`);
+                const data = await response.json();
+
+                if (response.ok && data.key) {
+                    updateResults(`✅ Config Success: Razorpay key present (${data.key.substring(0, 10)}...)`, 'success');
+                } else {
+                    updateResults(`❌ Config Failed: ${JSON.stringify(data)}`, 'error');
+                }
+            } catch (error) {
+                updateResults(`❌ Config Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testCreateOrder() {
+            updateResults('Testing create order endpoint...', 'pending');
+            try {
+                const response = await fetch(`${API_BASE}/payments/create-order`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        // You might need to add auth token here
+                    },
+                    body: JSON.stringify({
+                        amount: 50000, // ₹500
+                        spaceId: 'test-space-id',
+                        bookingDates: [{
+                            startTime: new Date().toISOString(),
+                            endTime: new Date(Date.now() + 3600000).toISOString()
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.orderId) {
+                    updateResults(`✅ Order Created: ${data.orderId}`, 'success');
+                } else {
+                    updateResults(`❌ Order Failed: ${JSON.stringify(data)}`, 'error');
+                }
+            } catch (error) {
+                updateResults(`❌ Order Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testHealthCheck() {
+            updateResults('Testing backend health...', 'pending');
+            try {
+                const response = await fetch(`${API_BASE}/`);
+
+                if (response.ok) {
+                    updateResults('✅ Backend Health: OK', 'success');
+                } else {
+                    updateResults(`❌ Backend Health: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                updateResults(`❌ Backend Error: ${error.message}`, 'error');
+            }
+        }
+
+        function testFrontendPayment() {
+            window.open('http://localhost:3003', '_blank');
+            updateResults('🎯 Opened frontend - Test the booking flow manually', 'pending');
+        }
+
+        function updateResults(message, type) {
+            const resultsDiv = document.getElementById('test-results');
+            const timestamp = new Date().toLocaleTimeString();
+            resultsDiv.innerHTML += `<div class="${type}">[${timestamp}] ${message}</div>`;
+            resultsDiv.scrollTop = resultsDiv.scrollHeight;
+        }
+
+        // Auto-run basic tests on load
+        window.onload = function () {
+            updateResults('🚀 Starting automated tests...', 'pending');
+            setTimeout(testConfig, 500);
+            setTimeout(testHealthCheck, 1000);
+        };
+    </script>
+</body>
+
+</html>

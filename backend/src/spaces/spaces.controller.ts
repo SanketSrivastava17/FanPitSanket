@@ -23,11 +23,17 @@ export class SpacesController {
     @UseGuards(AuthGuard('jwt'))
     @Post()
     async create(@Body() createSpaceDto: CreateSpaceDto, @Request() req: any) {
+        console.log('=== BACKEND CREATE SPACE DEBUG ===');
+        console.log('Request user:', { userId: req.user.userId, role: req.user.role });
+        console.log('Raw body received:', JSON.stringify(createSpaceDto, null, 2));
+
         // Only brand owners can create spaces
         if (req.user.role !== 'brand_owner') {
+            console.log('REJECTED: User role is not brand_owner');
             throw new ForbiddenException('Only brand owners can create spaces');
         }
 
+        console.log('User authorized, proceeding with space creation...');
         return this.spacesService.create(createSpaceDto, req.user.userId);
     }
 
@@ -77,6 +83,20 @@ export class SpacesController {
     @Get(':id')
     async findOne(@Param('id') id: string) {
         return this.spacesService.findOne(id);
+    }
+
+    // Get availability for a specific space on a specific date
+    @Get(':id/availability')
+    async getAvailability(
+        @Param('id') id: string,
+        @Query('date') date: string,
+    ) {
+        if (!date) {
+            throw new Error('Date parameter is required');
+        }
+
+        const targetDate = new Date(date);
+        return this.spacesService.getAvailability(id, targetDate);
     }
 
     // Update a space (owner only)

@@ -1,0 +1,35 @@
+{
+    // Performance optimizations
+    "files.watcherExclude": {
+        "**/node_modules/**": true,
+        "**/.git/objects/**": true,
+        "**/.git/subtree-cache/**": true
+    },
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/bower_components": true,
+        "**/*.code-search": true
+    },
+    "files.exclude": {
+        "**/node_modules": false,
+        "**/.git": true,
+        "**/.DS_Store": true
+    },
+    // Terminal optimizations
+    "terminal.integrated.persistentSessionReviveProcess": "never",
+    "terminal.integrated.enablePersistentSessions": false,
+    "terminal.integrated.scrollback": 1000,
+    // Editor optimizations
+    "editor.minimap.enabled": false,
+    "editor.renderWhitespace": "none",
+    "breadcrumbs.enabled": false,
+    "editor.folding": false,
+    "editor.glyphMargin": false,
+    // Language server optimizations
+    "typescript.preferences.includePackageJsonAutoImports": "off",
+    "typescript.disableAutomaticTypeAcquisition": true,
+    "typescript.tsc.autoDetect": "off",
+    // Extensions
+    "extensions.autoUpdate": false,
+    "extensions.autoCheckUpdates": false
+}
