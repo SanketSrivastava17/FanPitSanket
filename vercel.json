@@ -7,6 +7,9 @@
     "devCommand": "npm run dev",
     "installCommand": "npm ci",
     "outputDirectory": ".next",
+    "env": {
+        "NEXT_PUBLIC_API_URL": "https://fanpitsanket.onrender.com"
+    },
     "functions": {
         "frontend/src/app/**/*.{js,ts,jsx,tsx}": {
             "maxDuration": 30
