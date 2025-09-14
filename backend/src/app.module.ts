@@ -15,7 +15,13 @@ import { PricingModule } from './pricing/pricing.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    MongooseModule.forRoot(process.env.MONGODB_URI || 'mongodb://localhost:27017/fanpit'),
+    MongooseModule.forRoot(process.env.MONGODB_URI || 'mongodb://localhost:27017/fanpit', {
+      serverSelectionTimeoutMS: 30000,
+      socketTimeoutMS: 30000,
+      family: 4,
+      tlsInsecure: true,
+      ssl: true,
+    }),
     AuthModule,
     SpacesModule,
     BookingsModule,
