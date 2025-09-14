@@ -1,12 +1,12 @@
-# Railway-specific Nixpacks configuration
+# Railway Nixpacks build configuration
 [phases.setup]
-nixPkgs = ["nodejs-18_x", "npm-9_x"]
+nixPkgs = ["nodejs-18_x"]
 
 [phases.install]
-cmd = "npm ci"
+cmd = "npm install"
 
 [phases.build]
 cmd = "npm run build"
 
 [start]
-cmd = "npm run start:prod"
+cmd = "node dist/main.js"
