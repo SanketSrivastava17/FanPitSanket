@@ -3,7 +3,7 @@
 nixPkgs = ["nodejs-18_x"]
 
 [phases.install]
-cmd = "npm install"
+cmd = "npm ci --include=dev"
 
 [phases.build]
 cmd = "npm run build"
